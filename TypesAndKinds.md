@@ -15,9 +15,9 @@ Scala, though, does have a [unified type system](http://ktoso.github.io/scala-ty
 
 ---
 ### Additional References
-[Scala's Types of Types](http://ktoso.github.io/scala-types-of-types/)
-[Type Classes as Objects and Implicits](http://ropas.snu.ac.kr/~bruno/papers/TypeClasses.pdf)
-[Generics of a Higher Kind](http://adriaanm.github.io/files/higher.pdf)
-[Twitter's Scala School](https://twitter.github.io/scala_school/)
-[Learning Scalaz -- Kinds and some type-foo](http://eed3si9n.com/learning-scalaz/Kinds.html)
-[Stackoverflow - What is a higher kinded type in Scala?](http://stackoverflow.com/questions/6246719/what-is-a-higher-kinded-type-in-scala)
+* [Scala's Types of Types](http://ktoso.github.io/scala-types-of-types/)
+* [Type Classes as Objects and Implicits](http://ropas.snu.ac.kr/~bruno/papers/TypeClasses.pdf)
+* [Generics of a Higher Kind](http://adriaanm.github.io/files/higher.pdf)
+* [Twitter's Scala School](https://twitter.github.io/scala_school/)
+* [Learning Scalaz -- Kinds and some type-foo](http://eed3si9n.com/learning-scalaz/Kinds.html)
+* [Stackoverflow - What is a higher kinded type in Scala?](http://stackoverflow.com/questions/6246719/what-is-a-higher-kinded-type-in-scala)
