@@ -20,4 +20,6 @@ Scala, though, does have a [unified type system](http://ktoso.github.io/scala-ty
 * [Generics of a Higher Kind](http://adriaanm.github.io/files/higher.pdf)
 * [Twitter's Scala School](https://twitter.github.io/scala_school/)
 * [Learning Scalaz -- Kinds and some type-foo](http://eed3si9n.com/learning-scalaz/Kinds.html)
+* [Scala in Action](http://www.manning.com/raychaudhuri/)
+* [Scala in Depth](http://www.manning.com/suereth/)
 * [Stackoverflow - What is a higher kinded type in Scala?](http://stackoverflow.com/questions/6246719/what-is-a-higher-kinded-type-in-scala)
