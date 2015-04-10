@@ -47,8 +47,73 @@ It's pretty easy with `Option` and `List`, since both already define a type meth
 **Kinds in the REPL**: The scala REPL (since version 2.10, I believe) has the ability to tell you the exact _kind_ of any type.  See the screenshot below for examples of proper types, type constructors, and higher order kinds (in this case, Functor).
 
 ![REPL Kinds](https://cloud.githubusercontent.com/assets/229063/7087856/3f4325c4-df55-11e4-8d29-2bc403e2b83c.png)
- 
+
 ---
+**More fun with Functor**: `Functor` is one of the simplest type classes we'll be dealing with-- all it has is a `map` method (and 2 laws which it is subject to, which we'll examine in a moment).  However, we can define some additional methods for `Functor` using only `map`:
+
+    def lift[A, B](f: A => B): F[A] => F[B] =
+      fa => map(fa)(f)
+
+    def as[A, B](fa: F[A], b: => B): F[B] =
+      map(fa)(_ => b)
+
+    def void[A](fa: F[A]): F[Unit] =
+      as(fa, ())
+
+With `Functor`, we get these methods for "free"-- they can be completely implemented using the behavior specified by `Functor` in a law-abiding manner, and so apply to all `Functors` over all type constructors.  We have mentioned several times, though, that higher ordered kinds, such as `Functor` are subject to algebraic laws:  if any attempt is made to instantiate a `Functor` over a type for which these laws cannot hold, it is, by definition, **not** a `Functor`.  `Functor` has only 2 laws we need to worry about:  Functor Identity and Functor Composition.  Let's see if we can implement these laws solely in terms of `map`.  First, we need to alter our definition of Functor, and add a `compose` method:
+
+    // we'll use the Simulacrum @typeclass annotation to eliminate some boilerplate code that
+    // comes with every type class; we'll see this in use later
+    import simulacrum._
+
+    @typeclass trait Functor { self => // we need to add this self type alias to use in our compose impl
+
+      def compose[G[_]](implicit G : Functor[G]): Functor[Lambda[X => F[G[X]]]] =
+        new Functor[Lambda[X => F[G[X]]]] {
+          def map[A, B](fga: F[G[A]])(f: A => B): F[G[B]] =
+            self.map(fga)(ga => G.map(ga)(a => (fa)))
+        }
+    }
+
+Now that we have a `compose` method, we can write laws to make sure any `Functor` instance upholds the identity and composition laws:
+
+    trait FunctorLaws[F[_]] {
+      implicit def F: Functor[F]
+      def identity[A](fa: F[A]) = F.map(fa)(a => a) == fa
+      def composition[A, B, C](fa: F[A])(f: A => B)(g: B => C) =
+        F.map(F.map(fa)(f))(g) == F.map(fa)(f andThen g)
+
+    // companion object for easy instantiation of FunctorLaws...
+    object FunctorLaws {
+      def apply[F[_]](implicit F0: Functor[F]): FunctorLaws[F] = new FunctorLaws {
+        def F = F0
+      }
+    }
+
+---
+
+At this point, you've essentially written your first type class-- the well known `Functor` type class, which provides the base for other well known and extremely useful type classes such as `Applicative` and `Monad`.  The code in **nous** varies slightly from the examples here (and is itself based on the code examples found in Michael Pilquist's "Functional Structures in Scala" video series), but hopefully this will help to provide an example of the different types of types supported by Scala.  As we go forward, we'll examine the particular use cases where the various type classes can be used to provide strong, type-safe, law-abiding implementations of common functional tasks (e.g, using `Applicative` for validation, or various types of `Monad`s which impose a well-defined sequence upon their operations.  We'll examine these cases in more depth as we go forward, but for now, the important thing is to recognize the difference between proper types, type constructors, and higher-kinded types, and to realize that various derived methods and laws can be written solely in terms of the behavior specified by the specific type class.  The syntax may look a bit odd at first, but the more you work with it, the more it will make sense.  **Nous** contains some example scripts (`src/test/scala/scripts') that are essentially just REPL sessions that demonstrate some basic functionality of working with type classes.  You can either copy-and-paste various lines from the scripts into your REPL session, or you can execute the entire script by opening a Scala REPL within SBT (`console`), and then using the `load` command:
+
+    [~/workspaces/proto/nous]
+    tperrigo-> sbt
+    [info] Set current project to nous (in build file:/home/tperrigo/workspaces/proto/nous/)
+    > clean
+    [success] Total time: 0 s, completed Apr 10, 2015 8:49:29 AM
+    > compile
+    [info] Compiling 14 Scala sources to ~/workspaces/nous/target/scala2.11/classes...
+    [success] Total time: 8 s, completed Apr 10, 2015 8:49:40 AM
+    > console
+    [info] Starting scala interpreter...
+    Welcome to Scala version 2.11.6 (Java HotSpot(TM) 64-Bit Server VM, Java 1.7.0_76).
+    Type in expressions to have them evaluated.
+    Type :help for more information.
+    scala> :load src/test/scala/scripts/ApplicativeExamples.scalas
+
+---
+
+A note on type lambdas and the syntax simplification provided by the [Kind Projector](https://github.com/non/kind-projector) compiler plugin:
+
+
 ### Additional References
 * [Functional Structures in Scala](https://www.youtube.com/playlist?list=PLFrwDVdSrYE6dy14XCmUtRAJuhCxuzJp0)
 * [Scala's Types of Types](http://ktoso.github.io/scala-types-of-types/)
