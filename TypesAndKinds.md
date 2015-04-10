@@ -40,7 +40,8 @@ At it's simplest form, that's it.  A Functor takes any type constructor, such as
     }
 
 
-It's pretty easy with `Option` and `List`, since both already define a type method.  It gets more challenging, though, when dealing with types that don't already have a defined map, and types that take more than one type paramter (such as Function1[A, B], or A => B).  In the code examples, we'll take a look as how we can create a Functor for Function1 by partially applying one of the types and using type lambdas (made _much_ simpler to read and use by the [Kind Projector compiler plugin](https://github.com/non/kind-projector).  
+It's pretty easy with `Option` and `List`, since both already define a type method.  It gets more challenging, though, when dealing with types that don't already have a defined map, and types that take more than one type paramter (such as Function1[A, B], or A => B).  In the code examples, we'll take a look as how we can create a Functor for Function1 by partially applying one of the types and using type lambdas (made _much_ simpler to read and use by the [Kind Projector compiler plugin](https://github.com/non/kind-projector). 
+ 
 ---
 ### Additional References
 * [Functional Structures in Scala](https://www.youtube.com/playlist?list=PLFrwDVdSrYE6dy14XCmUtRAJuhCxuzJp0)
