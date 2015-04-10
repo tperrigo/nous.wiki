@@ -21,8 +21,28 @@ Scala, though, does have a [unified type system](http://ktoso.github.io/scala-ty
 ![Types and Kinds in Scala](http://i.stack.imgur.com/K0dwL.jpg)
 
 ---
+**Functor**:  In a moment we'll see how the Scala REPL can be used to obtain the kind of any type (using the `:k -v` or `:kind -v` commands), but first let's look at a simple higher order type.  A `Functor` is a type that takes a type constructor and provides the ability to `map` over that type constructor.  Let's take a look as some code:
+
+    trait Functor[F[_]] {
+      def map[A, B](fa: F[A])(f: A => B): F[B]
+    }
+
+At it's simplest form, that's it.  A Functor takes any type constructor, such as `List` or `Option` (we'll refer to this as the 'context' of the kind), and adds the ability to `map` over the value contained within the context.  In order to use Functor, we need to specify some instances for particular types, which we can do in `Functor`s companion object:
+
+    object Functor {
+      implicit val listFunctor: Functor[List] = new Functor[List] {
+        def map[A, B](fa: List[A])(f: A => B): List[B] = fa.map(f)
+      }
+
+      implicit val optionFunctor: Functor[Option] = new Functor[Option] {
+        def map[A, B](fa: Option[A])(f: A => B): Option[B] = fa.map(f)
+      }
+    }
+
+It's pretty easy with `Option` and `List`, since both already define a type method.  It gets more challenging, though, when dealing with types that don't already have a defined map, and types that take more than one type paramter (such as Function1[A, B], or A => B).  In the code examples, we'll take a look as how we can create a Functor for Function1 by partially applying one of the types and using type lambdas (made _much_ simpler to read and use by the [Kind Projector compiler plugin](https://github.com/non/kind-projector).  
+---
 ### Additional References
-* [Functional Structurs in Scala](https://www.youtube.com/playlist?list=PLFrwDVdSrYE6dy14XCmUtRAJuhCxuzJp0)
+* [Functional Structures in Scala](https://www.youtube.com/playlist?list=PLFrwDVdSrYE6dy14XCmUtRAJuhCxuzJp0)
 * [Scala's Types of Types](http://ktoso.github.io/scala-types-of-types/)
 * [Type Classes as Objects and Implicits](http://ropas.snu.ac.kr/~bruno/papers/TypeClasses.pdf)
 * [Generics of a Higher Kind](http://adriaanm.github.io/files/higher.pdf)
