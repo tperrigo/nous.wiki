@@ -92,7 +92,7 @@ Now that we have a `compose` method, we can write laws to make sure any `Functor
 
 ---
 
-At this point, you've essentially written your first type class-- the well known `Functor` type class, which provides the base for other well known and extremely useful type classes such as `Applicative` and `Monad`.  The code in **nous** varies slightly from the examples here (and is itself based on the code examples found in Michael Pilquist's "Functional Structures in Scala" video series), but hopefully this will help to provide an example of the different types of types supported by Scala.  As we go forward, we'll examine the particular use cases where the various type classes can be used to provide strong, type-safe, law-abiding implementations of common functional tasks (e.g, using `Applicative` for validation, or various types of `Monad`s which impose a well-defined sequence upon their operations.  We'll examine these cases in more depth as we go forward, but for now, the important thing is to recognize the difference between proper types, type constructors, and higher-kinded types, and to realize that various derived methods and laws can be written solely in terms of the behavior specified by the specific type class.  The syntax may look a bit odd at first, but the more you work with it, the more it will make sense.  **Nous** contains some example scripts (`src/test/scala/scripts') that are essentially just REPL sessions that demonstrate some basic functionality of working with type classes.  You can either copy-and-paste various lines from the scripts into your REPL session, or you can execute the entire script by opening a Scala REPL within SBT (`console`), and then using the `load` command:
+At this point, you've essentially written your first type class-- the well known `Functor` type class, which provides the base for other well known and extremely useful type classes such as `Applicative` and `Monad`.  The code in **nous** varies slightly from the examples here (and is itself based on the code examples found in Michael Pilquist's "Functional Structures in Scala" video series), but hopefully this will help to provide an example of the different types of types supported by Scala.  As we go forward, we'll examine the particular use cases where the various type classes can be used to provide strong, type-safe, law-abiding implementations of common functional tasks (e.g, using `Applicative` for validation, or various types of `Monad`s which impose a well-defined sequence upon their operations.  We'll examine these cases in more depth as we go forward, but for now, the important thing is to recognize the difference between proper types, type constructors, and higher-kinded types, and to realize that various derived methods and laws can be written solely in terms of the behavior specified by the specific type class.  The syntax may look a bit odd at first, but the more you work with it, the more it will make sense.  **Nous** contains some example scripts (`src/test/scala/scripts`) that are essentially just REPL sessions that demonstrate some basic functionality of working with type classes.  You can either copy-and-paste various lines from the scripts into your REPL session, or you can execute the entire script by opening a Scala REPL within SBT (`console`), and then using the `load` command:
 
     [~/workspaces/proto/nous]
     tperrigo-> sbt
@@ -111,7 +111,17 @@ At this point, you've essentially written your first type class-- the well known
 
 ---
 
-A note on type lambdas and the syntax simplification provided by the [Kind Projector](https://github.com/non/kind-projector) compiler plugin:
+A note on type lambdas and the syntax simplification provided by the [Kind Projector](https://github.com/non/kind-projector) compiler plugin:  In the `compose` method above, we took advantage of some syntax that is not part of the Scala language, but is provided by the kind projector compiler plugin (in this case, the `Lambda` syntax).  One of the trickiest (and many would say ugliest) parts of Scala is dealing with type projections (or type lambdas):  anonymous, partially applied types (I've heard type lambdas referenced as a means of "currying the type system", though I can't remember the source of this very apt analogy).  Without kind projector, working with type projections can get very ugly, very fast.  For example, here's how we can implement a `Functor` for `Function1` (which is a type constructor that takes 2 arguments, so we need to partially apply it in order to provide `Functor` with a type constructor of 1 type parameter) using the syntax provided by kind projector:
+
+    object Functor {
+      // listFunctor, optionFunctor, etc
+
+      implicit def function1Functor[X]: Functor[X => ?] = new Functor[X => ?] {
+        def[A, B](fa: X => A)(f: A => B): X => B = fa andThen f
+
+Scala has no `?` syntax that can be used in this case (to designate an unapplied type parameter); this is a syntactic nicety provided by kind projector.  Let's see what it would look like without kind projector:
+
+
 
 
 ### Additional References
