@@ -119,9 +119,13 @@ A note on type lambdas and the syntax simplification provided by the [Kind Proje
       implicit def function1Functor[X]: Functor[X => ?] = new Functor[X => ?] {
         def[A, B](fa: X => A)(f: A => B): X => B = fa andThen f
 
-Scala has no `?` syntax that can be used in this case (to designate an unapplied type parameter); this is a syntactic nicety provided by kind projector.  Let's see what it would look like without kind projector:
+Scala has no `?` syntax that can be used in this case (to designate an unapplied type parameter); this is a syntactic nicety provided by kind projector.  Let's see what the definition would look like without kind projector:
 
+    implicit def function1Functor[X]() = new Functor[({ type λ[α] = Function1[X, α] })#λ]
 
+A bit harder to read, isn't it?  Basically, what's going on here is that the Function1 type (which takes 2 type parameters) is partially applied with X.  The syntax: `({type λ[α] Function1[X, α})#λ]` should be broken down a bit to make it more understandable: The first part, `({type ...`, is telling Scala that what follows is a _type alias_.  More specifically, the `{` indicates that we're going to define the type we wish to alias _structurally_ (i.e, it is a _structural type_).  The name of the type alias generally isn't important, but is usually `λ` or `l` (for lambda), and any remaining type parameters are either lower-case greek characters (`α` = "alpha", etc), or simply lower case characters (`a`).  The import thing to understand is that we are defining the _shape_ that a type constructor parameter must apply to in order to be used to create a `Function1` functor.  In this case, we're saying that the type parameter to the implicit def (`X`) is used as the first (input) parameter to the `Function1` trait; the output parameter we are leaving unspecified in the type lambda.  The last part: `})#λ]` is the _type projection_, allowing us to reference the type member of the structural type.
+
+This quickly gets quite esoteric, especially when dealing with higher arities of type parameters and different levels of partial application.  This is where kind projector comes in.  In many cases, it will allow you to avoid type lambdas altogether.  As we saw above, we can define the `Function1 Functor` simply as `Functor[A => ?]`.  Things got a little more complicated in our `compose` definition, because we were dealing with type constructors parameterized on another type constructor...In this case, we can use kind projector's (much simpler) `Lambda` syntax.  At this point, it is not necessary to understand exactly how kind projector works; what's important is that is provides syntax for type projections that is much easier to read and to understand.
 
 
 ### Additional References
