@@ -131,8 +131,6 @@ This quickly gets quite esoteric, especially when dealing with higher arities of
 ### Additional References
 * [Functional Structures in Scala](https://www.youtube.com/playlist?list=PLFrwDVdSrYE6dy14XCmUtRAJuhCxuzJp0)
 * [Scala's Types of Types](http://ktoso.github.io/scala-types-of-types/)
-* [Type Classes as Objects and Implicits](http://ropas.snu.ac.kr/~bruno/papers/TypeClasses.pdf)
-* [Generics of a Higher Kind](http://adriaanm.github.io/files/higher.pdf)
 * [Twitter's Scala School](https://twitter.github.io/scala_school/)
 * [Learning Scalaz -- Kinds and some type-foo](http://eed3si9n.com/learning-scalaz/Kinds.html)
 * [Scala in Action](http://www.manning.com/raychaudhuri/)
