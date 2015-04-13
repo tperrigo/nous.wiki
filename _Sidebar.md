@@ -2,3 +2,6 @@
 * [[Resources|Resources]]
 * [[Documentation|Documentation]]
     * [[Types, Type-Constructors, and Higher-Kinded Types|TypesAndKinds]]
+    * [[Functor|Functor]]
+    * [[Applicative|Applicative]]
+    * [[Monad|Monad]]
