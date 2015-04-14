@@ -38,7 +38,10 @@ Further, we can create alternate instances of a typeclass by putting the instanc
     println shows(5) // prints '5'
     println unaryShows(5) // prints '|||||'
 
-Within the scope of the `unaryShows` method, an alternate instance of the `Show` typeclass for `Int` is in scope, overriding our previous instance.
+Within the scope of the `unaryShows` method, an alternate instance of the `Show` typeclass for `Int` is in scope, overriding our previous instance.  [The above examples, with minor modifications, all come from the Scala [Typeclassopedia](http://typeclassopedia.bitbucket.org/)]
+
+## Simulacrum
+Typeclasses are extremely powerful.  However, implementing them in Scala can entail quite a bit of boilerplate code, which is where the awesome [Simalcrum](https://github.com/mpilquist/simulacrum) library comes to the rescue.  Simulacrum uses Scala macros to make provide first-class support for typeclasses in Scala 2.11 and higher.   
 
 ### Additional Resources
 * [Type Classes as Objects and Implicits](http://ropas.snu.ac.kr/~bruno/papers/TypeClasses.pdf)
