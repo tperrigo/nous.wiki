@@ -13,7 +13,17 @@ Typeclasses in Scala are generally declared as traits with one or more type para
       def shows(a: Int): = a.toString
     }
 
-So a typeclass defines a set of behavior (methods) that every _instance_ (or _member_) of that typeclass provides.  For the `Show` typeclass, we currenty only have a single _instance_ defined-- the `implcit` value `intShow`, which implements the behavior for integers.
+So a typeclass defines a set of behavior (methods) that every _instance_ (or _member_) of that typeclass provides.  For the `Show` typeclass, we currenty only have a single _instance_ defined-- the `implcit` value `intShow`, which implements the behavior for integers.  The fact that we defined `intShow` as `implicit` is how, in Scala, typeclasses (and the functions and methods that are defined in terms of them) become such powerful constructs.  We can see this by taking a look at how we could use our `Show` typeclass:
+
+    // using implicit parameters:
+    def shows[A](a: A)(implicit SA: Show[A]) = SA.shows(a)
+
+    // using context bounds:
+    def shows[A : Show](a: A) = implicitly[Show[A]].shows(a)
+
+Both approaches rely upon having an implicit instance of the `Show` typeclass in scope for whatever (proper) type `A` we want to work with.  For example, if we tried to call `shows("one")`, since we don't have an implicit instance of `Show` in scope for `String`, we would get an error such as:
+
+    error: could not find implicit value for parameter SA: Show[String]
 
 ### Additional Resources
 * [Type Classes as Objects and Implicits](http://ropas.snu.ac.kr/~bruno/papers/TypeClasses.pdf)
