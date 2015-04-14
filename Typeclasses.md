@@ -25,6 +25,21 @@ Both approaches rely upon having an implicit instance of the `Show` typeclass in
 
     error: could not find implicit value for parameter SA: Show[String]
 
+Typeclasses allow us to define instances _outside_ of the types themselves-- in the above example, `Int` doesn't know anything at all about the `Show` typeclass.  The Scala [Typeclassopedia](http://typeclassopedia.bitbucket.org/) refers to this as the "open world assumption".
+
+Further, we can create alternate instances of a typeclass by putting the instances in different scopes.  For example:
+
+    def unaryShows(x: Int): String = {
+      implicit val altIntShow = new Show[Int] {
+        def shows(a: Int) = (1 to a) map (_ => "|") mkString
+      }
+      shows(x)
+    }
+    println shows(5) // prints '5'
+    println unaryShows(5) // prints '|||||'
+
+Within the scope of the `unaryShows` method, an alternate instance of the `Show` typeclass for `Int` is in scope, overriding our previous instance.
+
 ### Additional Resources
 * [Type Classes as Objects and Implicits](http://ropas.snu.ac.kr/~bruno/papers/TypeClasses.pdf)
 * [Generics of a Higher Kind](http://adriaanm.github.io/files/higher.pdf)
