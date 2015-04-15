@@ -16,9 +16,9 @@ The second important point mentioned earlier is that within a typeclass, we do n
 
 We can provide an instance of the `Equal` typeclass using the following idiom:
 
-implicit val intEquals = new Equal[Int] {
-  def equal(x: Int, y: Int): Boolean = x == y
-}
+    implicit val intEquals = new Equal[Int] {
+      def equal(x: Int, y: Int): Boolean = x == y
+    }
 
 That's it-- the `notEqual` method is implemented in terms of `equal`, so we get it for "free" (we don't have to implement it).  At this point, though, I bet you are beginning to suspect that a _lot_ of instances of the `Equal` typeclass will be implemented in exactly this manner (e.g, besides the types, any time we want our equality comparison to provide the same behavior as `==`, the code will be exactly the same).  Let's take a look at how [Structures](https://github.com/mpilquist/Structures) handles this issue.  First, we'll start by creating a companion object for `Equal`, with a couple of helper methods we can use for creating instances of the `Equal` typeclass:
 
