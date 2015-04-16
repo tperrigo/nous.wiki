@@ -29,35 +29,49 @@ That's it-- the `notEqual` method is implemented in terms of `equal`, so we get 
         def equal(x: A, y: A) = f(x, y)
     }
 
-So a typeclass defines a set of behavior (methods) that every _instance_ (or _member_) of that typeclass provides.  For the `Show` typeclass, we currenty only have a single _instance_ defined-- the `implcit` value `intShow`, which implements the behavior for integers.  The fact that we defined `intShow` as `implicit` is how, in Scala, typeclasses (and the functions and methods that are defined in terms of them) become such powerful constructs.  We can see this by taking a look at how we could use our `Show` typeclass:
+By providing generic implementations of the `equal` method of the `Equals` typeclass, we can simply use these implementations for common types, such as `Int`, `String`, etc (when we want 'natural' equality testing).  This eliminates having to duplicate the same code to provide an implementation of the `Equal` typeclass's `equal` method, but we still do not yet have actual `Equal` instances for these types.  Structures has a pretty elegant solution for this with its `structures.std.anyvals` trait and object:
+
+    package structures
+    package std
+
+    trait anyvals {
+      // additional declarations for other typeclass instances removed for brevity
+      implicit val byteEqual: Equal[Byte] = Equal.natural
+      implicit val shortEqual: Equal[Byte] = Equal.natural
+      implicit val intEqual: Equal[Byte] = Equal.natural
+      implicit val longEqual: Equal[Byte] = Equal.natural
+      implicit val stringEqual: Equal[Byte] = Equal.natural
+    }
+
+    object anyvals extends anyvals
+
+This way, to bring these instances into scope, you can just `import structures.std._`.  Structures uses this same idiom to provide instances for other types and typeclasses as well (e.g, the `structures.std` package contains a `list` trait/object, which provides an implementation for `Equal[List]` as well as 'Monoid[List]`, etc), so this is likely a practice I will adopt for my own code.  Since these implicitly defined instances can be overriden at more specific scopes, you can always provide alternate implementations for `Equal` and other type classes whenever necessary.
+
+So far we've seen that a typeclass defines a set of behavior (methods) that every _instance_ (or _member_-- intuitively, I tend think of type classes as classes (sets) of types, where membership is defined not through class hierarchies, but by whether a typeclass _instance_ exists for a given type) of that typeclass provides. The fact that we defined the various `Equal` instances as `implicit` is how, in Scala, typeclasses (and the functions and methods that are defined in terms of them) become such powerful constructs.  We can see this by taking a look at how we could use our `Equal` typeclass:
 
     // using implicit parameters:
-    def shows[A](a: A)(implicit SA: Show[A]) = SA.shows(a)
+    def same[A](x: A, y: A)(implicit E: Equal[A]) = E.equal(x, y)
 
     // using context bounds:
-    def shows[A : Show](a: A) = implicitly[Show[A]].shows(a)
+    def same[A : Equal](x: A, y: A) = implicitly[Equal[A]]).equal(x, y)
 
-Both approaches rely upon having an implicit instance of the `Show` typeclass in scope for whatever (proper) type `A` we want to work with.  For example, if we tried to call `shows("one")`, since we don't have an implicit instance of `Show` in scope for `String`, we would get an error such as:
+Both approaches rely upon having an implicit instance of the `Equal` typeclass in scope for whatever (proper) type `A` we want to work with; if we don't, we'll get a compile error.
 
-    error: could not find implicit value for parameter SA: Show[String]
+Typeclasses allow us to define instances _outside_ of the types themselves-- in the above examples, `Int` doesn't know anything at all about the `Equal` typeclass.  The Scala [Typeclassopedia](http://typeclassopedia.bitbucket.org/) refers to this as the "open world assumption".
 
-Typeclasses allow us to define instances _outside_ of the types themselves-- in the above example, `Int` doesn't know anything at all about the `Show` typeclass.  The Scala [Typeclassopedia](http://typeclassopedia.bitbucket.org/) refers to this as the "open world assumption".
+In addition to defining behavior (methods), typeclasses (especially those which model concepts from [category theory](https://hseeberger.wordpress.com/2010/11/25/introduction-to-category-theory-in-scala/) are usually associated (whether implicitly or explicitly) to a set of laws which they must uphold.  These laws are just as much a part of the definition of a typeclass as the code which implements the typeclass for a specific programming language or library.  A `Functor` which does not obey the identity law _is not a Functor_.  
 
-Further, we can create alternate instances of a typeclass by putting the instances in different scopes.  For example:
+For our Equal typeclass, we'll uphold the same laws that are defined for the `equals` method of [Any](http://www.scala-lang.org/api/current/index.html#scala.Any):
+* Reflexive: for any instance x of type A, `Equal[A].equal(x, x)` should return `true`.
+* Symmetric: for any instances x and y of type A, `Equal[A].equal(x, y)` should return `true` if and only if `Equal[A].equal(y, x)` returns true.
+* Transitive: for any instances x, y, and z of type A, if `Equal[A].equal(x, y)` returns `true` and `Equal[A].equal(y, z)` returns `true`, then `Equal[A].equal(x, z)` must return `true`.
 
-    def unaryShows(x: Int): String = {
-      implicit val altIntShow = new Show[Int] {
-        def shows(a: Int) = (1 to a) map (_ => "|") mkString
-      }
-      shows(x)
-    }
-    println shows(5) // prints '5'
-    println unaryShows(5) // prints '|||||'
+Simulacrum uses a combination of [ScalaCheck](https://www.scalacheck.org/) and the [Typelevel Discipline](https://github.com/typelevel/discipline) project to ensure (as far as possible) that the typeclasses it defines uphold their corresponding laws for a set of common instances of each typeclass.
 
-Within the scope of the `unaryShows` method, an alternate instance of the `Show` typeclass for `Int` is in scope, overriding our previous instance.  [The above examples, with minor modifications, all come from the Scala [Typeclassopedia](http://typeclassopedia.bitbucket.org/)]
+We could pimp out our `Equal` typeclass and make it easier to work with by (for example) adding some operators to alias the `equal` and `notEqual` method, but before we go further writing our typeclasses from scratch, let's take a look at the [Michael Pilquist's](https://github.com/mpilquist) (et al) [Simalcrum](https://github.com/mpilquist/simulacrum) library.
 
 ## Simulacrum
-Typeclasses are extremely powerful.  However, implementing them in Scala can entail quite a bit of boilerplate code, which is where the awesome [Simalcrum](https://github.com/mpilquist/simulacrum) library comes to the rescue.  Simulacrum uses Scala macros to make provide first-class support for typeclasses in Scala 2.11 and higher.   
+Typeclasses are extremely powerful.  They provide us with ad hoc polymorphism by defining a set of behavior which can be used to extend or augment the behavior of types (our own, Scala standard types, or types from a However, implementing them in Scala can entail quite a bit of boilerplate code, which is where the awesome [Simalcrum](https://github.com/mpilquist/simulacrum) library comes to the rescue.  Simulacrum uses Scala macros to make provide first-class support for typeclasses in Scala 2.11 and higher.   
 
 ### Additional Resources
 * [Type Classes as Objects and Implicits](http://ropas.snu.ac.kr/~bruno/papers/TypeClasses.pdf)
