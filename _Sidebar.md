@@ -2,6 +2,7 @@
 * [[Resources|Resources]]
 * [[Documentation|Documentation]]
     * [[Types, Type-Constructors, and Higher-Kinded Types|TypesAndKinds]]
+    * [[Type Lambdas and Kind Projector|KindProjector]]
     * [[Typeclasses|Typeclasses]]
     * [[Functor|Functor]]
     * [[Applicative|Applicative]]
