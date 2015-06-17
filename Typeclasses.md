@@ -91,12 +91,67 @@ For our Equal typeclass, we'll uphold the same laws that are defined for the `eq
 * Symmetric: for any instances x and y of type A, `Equal[A].equal(x, y)` should return `true` if and only if `Equal[A].equal(y, x)` returns true.
 * Transitive: for any instances x, y, and z of type A, if `Equal[A].equal(x, y)` returns `true` and `Equal[A].equal(y, z)` returns `true`, then `Equal[A].equal(x, z)` must return `true`.
 
-Simulacrum uses a combination of [ScalaCheck](https://www.scalacheck.org/) and the [Typelevel Discipline](https://github.com/typelevel/discipline) project to ensure (as far as possible) that the typeclasses it defines uphold their corresponding laws for a set of common instances of each typeclass.
+Structures uses a combination of [ScalaCheck](https://www.scalacheck.org/) and the [Typelevel Discipline](https://github.com/typelevel/discipline) project to ensure (as far as possible) that the typeclasses it defines uphold their corresponding laws for a set of common instances of each typeclass.
 
 We could pimp out our `Equal` typeclass and make it easier to work with by (for example) adding some operators to alias the `equal` and `notEqual` method, but before we go further writing our typeclasses from scratch (or more properly, implementing them based on [Michael Pilquist's](https://github.com/mpilquist) [Functional Structures in Scala](https://www.youtube.com/playlist?list=PLFrwDVdSrYE6dy14XCmUtRAJuhCxuzJp0) videos), let's take a look at the [Simalcrum](https://github.com/mpilquist/simulacrum) library and see how it can be used to simplify the creation and use of typeclasses and eliminate a lot of the associated boilerplate code.
 
 ## Simulacrum
-Typeclasses are extremely powerful.  They provide us with ad hoc polymorphism by defining a set of behavior which can be used to extend or augment the behavior of types (our own, Scala standard types, or types from a However, implementing them in Scala can entail quite a bit of boilerplate code, which is where the awesome [Simalcrum](https://github.com/mpilquist/simulacrum) library comes to the rescue.  Simulacrum uses Scala macros to make provide first-class support for typeclasses in Scala 2.11 and higher.   
+Typeclasses are extremely powerful.  They provide us with ad hoc polymorphism by defining a set of behavior which can be used to extend or augment the behavior of types (our own, Scala standard types, or types from a However, implementing them in Scala can entail quite a bit of boilerplate code, which is where the awesome [Simalcrum](https://github.com/mpilquist/simulacrum) library comes to the rescue.  Simulacrum uses Scala macros to make provide first-class support for typeclasses in Scala 2.11 and higher.
+
+So let's take a look at how we can use Simulacrum to enhance the `Equal` typeclass:
+
+    @typeclass trait Equal[A] {
+        @op("===") def equal(x: A, y: A): Boolean
+        @op("=!=") def notEqual(x: A, y: A): Boolean = !equal(x, y)
+    }
+
+Simply by adding these annotations, Simulacrum will produce something similar to the following when the code is compiled:
+
+    trait Equal[A] {
+        def equal(x: A, y: A): Boolean
+        def notEqual(x: A, y: A): Boolean = !equal(x, y)
+    }
+
+    object Equal {
+      def apply[A](implicit instance: Equal[A]): Equal[A] = instance
+
+      trait Ops[A] {
+        def typeClassInstance: Equal[A]
+        def self: A
+        def ===(y: A): A = typeClassInstance.equal(self, y)
+        def =!=(y: A): A = typeClassInstance.notEqual(self, y)
+      }
+
+      trait ToEqualOps {
+        implicit def toEqualOps[A](target: A)(implicit tc: Equal[A]): Ops[A] = new Ops[A] {
+          val self = target
+          val typeclassInstance = tc
+        }
+      }
+
+      trait AllOps[A] extends Ops[A] {
+        def typeClassInstance: Equal[A]
+      }
+
+      object ops {
+        implicit def toAllEqualOps[A](target: A)(implicit tc: Equal[A]): AllOps[A] = new AllOps[A] {
+          val self = target
+          val typeClassInstance = tc
+        }
+      }
+    }
+
+`Ops` is a generated trait that contains extension methods for a value of type `A` for which an `Equal` instance exists (is in scope).  The `ToEqualOps` trait introduces an implicit conversion from `A` to an `Ops[A]`, and can be mixed in to an object (along with other `ToWhateverTypeclassOps` traits, to provide a single object for mass imports.  This is exactly what Structures does with its `structures.obs` object:
+
+    package structures
+
+    object ops extends Equal.ToEqualOps
+      with Semigroup.ToSemigroupOps
+      with Monoid.ToMonoidOps
+      with SemigroupK.ToSemigroupKOps
+      with MonoidK.ToMonoidKOps
+      //...etc...
+
 
 ### Additional Resources
 * [Type Classes as Objects and Implicits](http://ropas.snu.ac.kr/~bruno/papers/TypeClasses.pdf)
