@@ -141,7 +141,7 @@ Simply by adding these annotations, Simulacrum will produce something similar to
       }
     }
 
-`Ops` is a generated trait that contains extension methods for a value of type `A` for which an `Equal` instance exists (is in scope).  The `ToEqualOps` trait introduces an implicit conversion from `A` to an `Ops[A]`, and can be mixed in to an object (along with other `ToWhateverTypeclassOps` traits, to provide a single object for mass imports.  This is exactly what Structures does with its `structures.obs` object:
+`Ops` is a generated trait that contains extension methods for a value of type `A` for which an `Equal` instance exists (is in scope).  The `ToEqualOps` trait introduces an implicit conversion from `A` to an `Ops[A]`, and can be mixed in to an object (along with other `ToWhateverTypeclassOps` traits, to provide a single object for mass imports.  This is exactly what Structures does with its `structures.ops` object:
 
     package structures
 
@@ -152,6 +152,11 @@ Simply by adding these annotations, Simulacrum will produce something similar to
       with MonoidK.ToMonoidKOps
       //...etc...
 
+This idiom allows quite a bit of flexibility in regard to how you can work with typeclasses in your code.  If we _just_ want to work with the `Equal` typeclass and the methods it defines, we can simply import structures.Equal, provide implicit instances for whatever types we intend to compare using `Equal`, and utilize it as we did in the `same` methods that we defined above (defining our functions to either accept an implicit argument for the `Equal` typeclass, or using a context-bound to ensure that an `Equal` instance exists for whatever type we're working with, accessing it using `implicitly`).  However, if we'd like to use the operator syntax introduced by annotating the methods with `@op`, we can import `structures.Equal.ops`, or define an object that extends the `ToEqualOps` trait, and we gain the ability to use `===` and `=!=` instead of calling `equal` or `notEqual`.  If our code is using a wide array of the typeclasses defined in Structures and want to use whatever operators the typeclasses define, the `ops` object makes it easy to import everything _en masse_: 
+
+    import structures._
+    import structures.ops._
+    
 
 ### Additional Resources
 * [Type Classes as Objects and Implicits](http://ropas.snu.ac.kr/~bruno/papers/TypeClasses.pdf)
