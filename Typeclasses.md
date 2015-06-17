@@ -141,7 +141,7 @@ Simply by adding these annotations, Simulacrum will produce something similar to
       }
     }
 
-`Ops` is a generated trait that contains extension methods for a value of type `A` for which an `Equal` instance exists (is in scope).  The `ToEqualOps` trait introduces an implicit conversion from `A` to an `Ops[A]`, and can be mixed in to an object (along with other `ToWhateverTypeclassOps` traits, to provide a single object for mass imports.  This is exactly what Structures does with its `structures.ops` object:
+`Ops` is a generated trait that contains extension methods for a value of type `A` for which an `Equal` instance exists (is in scope).  The `ToEqualOps` trait introduces an implicit conversion from `A` to an `Ops[A]`, and can be mixed in to an object (along with other `ToWhateverTypeclassOps` traits), to provide a single object for mass imports.  This is exactly what Structures does with its `structures.ops` object:
 
     package structures
 
