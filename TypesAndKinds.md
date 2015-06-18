@@ -23,12 +23,14 @@ Scala, though, does have a [unified type system](http://ktoso.github.io/scala-ty
 ---
 **Functor**:  In a moment we'll see how the Scala REPL can be used to obtain the kind of any type (using the `:k -v` or `:kind -v` commands), but first let's look at a simple higher order type.  A `Functor` is a type that takes a type constructor and provides the ability to `map` over that type constructor.  Let's take a look as some code:
 
+```scala
     trait Functor[F[_]] {
       def map[A, B](fa: F[A])(f: A => B): F[B]
     }
-
+```
 At it's simplest form, that's it.  A Functor takes any type constructor, such as `List` or `Option` (we'll refer to this as the 'context' of the kind), and adds the ability to `map` over the value contained within the context.  In order to use Functor, we need to specify some instances for particular types, which we can do in `Functor`s companion object:
 
+```scala
     object Functor {
       implicit val listFunctor: Functor[List] = new Functor[List] {
         def map[A, B](fa: List[A])(f: A => B): List[B] = fa.map(f)
@@ -38,7 +40,7 @@ At it's simplest form, that's it.  A Functor takes any type constructor, such as
         def map[A, B](fa: Option[A])(f: A => B): Option[B] = fa.map(f)
       }
     }
-
+```
 
 It's pretty easy with `Option` and `List`, since both already define a type method.  It gets more challenging, though, when dealing with types that don't already have a defined map, and types that take more than one type paramter (such as Function1[A, B], or A => B).  In the code examples, we'll take a look as how we can create a Functor for Function1 by partially applying one of the types and using type lambdas (made _much_ simpler to read and use by the [Kind Projector compiler plugin](https://github.com/non/kind-projector)). 
 
@@ -51,6 +53,7 @@ It's pretty easy with `Option` and `List`, since both already define a type meth
 ---
 **More fun with Functor**: `Functor` is one of the simplest type classes we'll be dealing with-- all it has is a `map` method (and 2 laws which it is subject to, which we'll examine in a moment).  However, we can define some additional methods for `Functor` using only `map`:
 
+```scala
     def lift[A, B](f: A => B): F[A] => F[B] =
       fa => map(fa)(f)
 
@@ -59,9 +62,11 @@ It's pretty easy with `Option` and `List`, since both already define a type meth
 
     def void[A](fa: F[A]): F[Unit] =
       as(fa, ())
+```
 
 With `Functor`, we get these methods for "free"-- they can be completely implemented using the behavior specified by `Functor` in a law-abiding manner, and so apply to all `Functors` over all type constructors.  We have mentioned several times, though, that higher ordered kinds, such as `Functor` are subject to algebraic laws:  if any attempt is made to instantiate a `Functor` over a type for which these laws cannot hold, it is, by definition, **not** a `Functor`.  `Functor` has only 2 laws we need to worry about:  Functor Identity and Functor Composition.  Let's see if we can implement these laws solely in terms of `map`.  First, we need to alter our definition of Functor, and add a `compose` method:
 
+```scala
     // we'll use the Simulacrum @typeclass annotation to eliminate some boilerplate code that
     // comes with every type class; we'll see this in use later
     import simulacrum._
@@ -74,9 +79,11 @@ With `Functor`, we get these methods for "free"-- they can be completely impleme
             self.map(fga)(ga => G.map(ga)(a => (fa)))
         }
     }
+```
 
 Now that we have a `compose` method, we can write laws to make sure any `Functor` instance upholds the identity and composition laws:
 
+```scala
     trait FunctorLaws[F[_]] {
       implicit def F: Functor[F]
       def identity[A](fa: F[A]) = F.map(fa)(a => a) == fa
@@ -89,6 +96,7 @@ Now that we have a `compose` method, we can write laws to make sure any `Functor
         def F = F0
       }
     }
+```
 
 ---
 
@@ -113,15 +121,19 @@ At this point, you've essentially written your first type class-- the well known
 
 A note on type lambdas and the syntax simplification provided by the [Kind Projector](https://github.com/non/kind-projector) compiler plugin:  In the `compose` method above, we took advantage of some syntax that is not part of the Scala language, but is provided by the kind projector compiler plugin (in this case, the `Lambda` syntax).  One of the trickiest (and many would say ugliest) parts of Scala is dealing with type projections (or type lambdas):  anonymous, partially applied types (I've heard type lambdas referenced as a means of "currying the type system", though I can't remember the source of this very apt analogy).  Without kind projector, working with type projections can get very ugly, very fast.  For example, here's how we can implement a `Functor` for `Function1` (which is a type constructor that takes 2 arguments, so we need to partially apply it in order to provide `Functor` with a type constructor of 1 type parameter) using the syntax provided by kind projector:
 
+```scala
     object Functor {
       // listFunctor, optionFunctor, etc
 
       implicit def function1Functor[X]: Functor[X => ?] = new Functor[X => ?] {
         def[A, B](fa: X => A)(f: A => B): X => B = fa andThen f
+```
 
 Scala has no `?` syntax that can be used in this case (to designate an unapplied type parameter); this is a syntactic nicety provided by kind projector.  Let's see what the definition would look like without kind projector:
 
+```scala
     implicit def function1Functor[X]() = new Functor[({ type λ[α] = Function1[X, α] })#λ]
+```
 
 A bit harder to read, isn't it?  Basically, what's going on here is that the Function1 type (which takes 2 type parameters) is partially applied with X.  The syntax: `({type λ[α] Function1[X, α})#λ]` should be broken down a bit to make it more understandable: The first part, `({type ...`, is telling Scala that what follows is a _type alias_.  More specifically, the `{` indicates that we're going to define the type we wish to alias _structurally_ (i.e, it is a _structural type_).  The name of the type alias generally isn't important, but is usually `λ` or `l` (for lambda), and any remaining type parameters are either lower-case greek characters (`α` = "alpha", etc), or simply lower case characters (`a`).  The import thing to understand is that we are defining the _shape_ that a type constructor parameter must apply to in order to be used to create a `Function1` functor.  In this case, we're saying that the type parameter to the implicit def (`X`) is used as the first (input) parameter to the `Function1` trait; the output parameter we are leaving unspecified in the type lambda.  The last part: `})#λ]` is the _type projection_, allowing us to reference the type member of the structural type.
 
