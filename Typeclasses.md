@@ -79,7 +79,7 @@ trait anyvals {
 object anyvals extends anyvals
 ```
 
-This way, to bring these instances into scope, you can just `import structures.std._`.  Structures uses this same idiom to provide instances for other types and typeclasses as well (e.g, the `structures.std` package contains a `list` trait/object, which provides an implementation for `Equal[List]` as well as 'Monoid[List]`, etc).  I find this to be a pretty elegant solution to providing instances of typeclasses for 'common' types, so this is likely a practice I will adopt for my own code.  Since these implicitly defined instances can be overriden at more specific scopes, you can always provide alternate implementations for `Equal` and other type classes whenever necessary.
+This way, to bring these instances into scope, you can just `import structures.std._`.  Structures uses this same idiom to provide instances for other types and typeclasses as well (e.g, the `structures.std` package contains a `list` trait/object, which provides an implementation for `Equal[List]` as well as `Monoid[List]`, etc).  I find this to be a pretty elegant solution to providing instances of typeclasses for 'common' types, so this is likely a practice I will adopt for my own code.  Since these implicitly defined instances can be overriden at more specific scopes, you can always provide alternate implementations for `Equal` and other type classes whenever necessary.
 
 ### Typeclasses and Implicits
 
@@ -91,7 +91,7 @@ def same[A](x: A, y: A)(implicit E: Equal[A]) = E.equal(x, y)
 
 // using context bounds:
 def same[A : Equal](x: A, y: A) = implicitly[Equal[A]]).equal(x, y)
-```scala
+```
 
 Both approaches rely upon having an implicit instance of the `Equal` typeclass in scope for whatever (proper) type `A` we want to work with; if we don't, we'll get a compile error.
 
