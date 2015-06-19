@@ -136,8 +136,8 @@ object Equal {
   trait Ops[A] {
     def typeClassInstance: Equal[A]
     def self: A
-    def ===(y: A): A = typeClassInstance.equal(self, y)
-    def =!=(y: A): A = typeClassInstance.notEqual(self, y)
+    def ===(y: A): Boolean = typeClassInstance.equal(self, y)
+    def =!=(y: A): Boolean = typeClassInstance.notEqual(self, y)
   }
 
   trait ToEqualOps {
