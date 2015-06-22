@@ -59,5 +59,5 @@ scala> import cats.syntax.all._
 ```
 
 ###Additional Resources
-[Introduction to Cats](http://underscore.io/blog/posts/2015/06/10/an-introduction-to-cats.html)
-[Herding Cats](http://eed3si9n.com/herding-cats/)
+* [Introduction to Cats](http://underscore.io/blog/posts/2015/06/10/an-introduction-to-cats.html)
+* [Herding Cats](http://eed3si9n.com/herding-cats/)
