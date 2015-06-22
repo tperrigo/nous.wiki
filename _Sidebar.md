@@ -7,3 +7,6 @@
     * [[Functor|Functor]]
     * [[Applicative|Applicative]]
     * [[Monad|Monad]]
+    * [[Getting Started with Cats|CatsGettingStarted]]
+        * [[Functor|CatsFunctor]]
+        * [[Applicative|CatsApplicative]]   
