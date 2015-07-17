@@ -4,6 +4,7 @@
     * [[Types, Type-Constructors, and Higher-Kinded Types|TypesAndKinds]]
     * [[Type Lambdas and Kind Projector|KindProjector]]
     * [[Typeclasses|Typeclasses]]
+    * [[Parametricity|Parametricity]]
     * [[Functor|Functor]]
     * [[Applicative|Applicative]]
     * [[Monad|Monad]]
