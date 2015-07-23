@@ -7,6 +7,8 @@
     * [[Parametricity|Parametricity]]
     * [[Functor|Functor]]
     * [[Applicative|Applicative]]
+    * [[Validation|Validation]]
+        * [[Simple Scalaz Writer-Validation Example|ScalazWriterValidation]]
     * [[Monad|Monad]]
     * [[Getting Started with Cats|CatsGettingStarted]]
         * [[Functor|CatsFunctor]]
