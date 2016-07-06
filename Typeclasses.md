@@ -110,6 +110,27 @@ Structures uses a combination of [ScalaCheck](https://www.scalacheck.org/) and t
 
 We could pimp out our `Equal` typeclass and make it easier to work with by (for example) adding some operators to alias the `equal` and `notEqual` method, but before we go further writing our typeclasses from scratch (or more properly, implementing them based on [Michael Pilquist's](https://github.com/mpilquist) [Functional Structures in Scala](https://www.youtube.com/playlist?list=PLFrwDVdSrYE6dy14XCmUtRAJuhCxuzJp0) videos), let's take a look at the [Simalcrum](https://github.com/mpilquist/simulacrum) library and see how it can be used to simplify the creation and use of typeclasses and eliminate a lot of the associated boilerplate code.
 
+## Benefits of Typeclasses
+The following list (with some minor modifications and additions) is from Rob Norris' (tpolecat) response to the Reddit question "[What makes Typeclasses better than Traits](https://www.reddit.com/r/scala/comments/3bh5g8/what_makes_type_classes_better_than_traits/csm46yt)":
+
+* Typeclasses can very easily represent notions that are quite difficult to represent in the presence of subtyping, such as equality and ordering.  Exercise: create a small class/trait hierarchy and try to implement `.equals` on each class/trait in such a way that the operation over arbitrary instances from the hierarchy is properly reflexive, symmetric, and transitive.
+* Typeclasses allow you to provide evidence that a type outside of your "control" conforms with some behavior.  Someone else's type can be a member of _your_ typeclass.
+* You cannot express "this method takes/returns a value of the same type as the method receiver" in terms of subtyping, but this (very useful) constraint is straightforward using typeclasses.  This is the [f-bounded types](http://tpolecat.github.io/2015/04/29/f-bounds.html) problem.  [Cf the Java Collections hierarchy, where many interface-defined methods are not compatible with all collection types, causing certain implementations to have to throw exceptions if those methods are called; Typeclasses are extrinsic and "optional"-- you do not need to implement a typeclass instance unless you need to perform the operations that the typeclass defines, as opposed to subtyping, where you are forced to implement operations that you may never use.]
+* All operations defined on a trait require an instance; there is always a `this` argument.  So you cannot define, for example, a `fromString(s: String): Foo` method on trait `Foo` in such a way that you can call it without an instance of `Foo`.  In Scala this manifests as people desperately trying to abstract over companion objects.  But it is straightforward with a typeclass, as illustrated by the zero element in this [monoid example](http://tpolecat.github.io/2013/10/12/typeclass.html).
+* Typeclasses can be defined inductively; for example, if you have a `JsonCodec[Woozle]` you can get a `JsonCodec[List[Woozle]]` for free.
+
+As Reddit user "pipocaQuemada" (in the same thread) adds, typeclasses also provide a means of specifying conditionally available behavior; ie, methods that can only be called if there is evidence that a type parameter has a specific typeclass instance (otherwise, trying to call them will result in a _compile time_ error).  For example:
+
+```scala
+trait List[A] {
+...
+  // use the monoid to combine all the elements of the list together:
+  def foldm(implicit M: Monoid[A]): A
+}
+```
+
+In the above example, `foldm` can only be called if the `List`s type parameter `A` has an implicit `Monoid` instance in scope.
+ 
 ## Simulacrum
 Typeclasses are extremely powerful.  They provide us with ad hoc polymorphism by defining a set of behavior which can be used to extend or augment the behavior of types (our own, Scala standard types, or types from a However, implementing them in Scala can entail quite a bit of boilerplate code, which is where the awesome [Simalcrum](https://github.com/mpilquist/simulacrum) library comes to the rescue.  Simulacrum uses Scala macros to make provide first-class support for typeclasses in Scala 2.11 and higher.
 
