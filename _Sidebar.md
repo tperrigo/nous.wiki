@@ -6,6 +6,7 @@
     * [[Typeclasses|Typeclasses]]
     * [[Parametricity|Parametricity]]
     * [[Functor|Functor]]
+    * [[Monoid|Monoid]]
     * [[Applicative|Applicative]]
     * [[Validation|Validation]]
         * [[Simple Scalaz Writer-Validation Example|ScalazWriterValidation]]
